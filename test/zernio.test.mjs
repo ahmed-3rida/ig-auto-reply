@@ -103,6 +103,8 @@ const media = await (await admin.GET(req("/api/admin?action=media"))).json();
 assert(media.items.length === 2 && media.items[1].type === "REEL" && media.items[0].thumb === "pic" && media.after === "CUR", "posts listed from Zernio");
 
 // --- first save: old viaSocket videos become Zernio automations
+const { LEGACY_POSTS } = await import("../lib/config.js");
+Object.assign(d.config.posts, JSON.parse(JSON.stringify(LEGACY_POSTS)));
 Z.calls = [];
 let r = await save(d.config);
 assert(r.ok && r.report.failed === 0, "first save works");
