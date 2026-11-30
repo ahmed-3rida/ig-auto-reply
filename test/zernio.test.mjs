@@ -15,6 +15,9 @@ const hex = () => (++Z.seq).toString(16).padStart(24, "a");
 Z.autos.set("6afd84f0555dda08a89e3f12", { _id: "6afd84f0555dda08a89e3f12", platformPostId: "18098088275062213", trigger: "comment", keywords: [],
   commentReply: "تم الرد", dmMessage: "https://www.instagram.com/p/Da_MSaTjZqT/", isActive: true, audience: { followerStatus: "follower" },
   postTitle: "@thesevendogsfilm 🔥", stats: { dmsSent: 3, linkClicks: 1, triggered: 4 } });
+// one left behind by an Instagram account that was disconnected (same profile, other account)
+Z.autos.set("6afd84f0555dda08a89e3f99", { _id: "6afd84f0555dda08a89e3f99", accountId: "0ldacc0000000000000000aa", platformPostId: "18000000000000001",
+  trigger: "comment", keywords: [], name: "panel:18000000000000001", commentReply: "x", dmMessage: "https://old.example", isActive: true, stats: {} });
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init = {}) => {
@@ -93,6 +96,7 @@ const hand = d.config.posts["18098088275062213"];
 assert(hand && hand.enabled && hand.mode === "link" && hand.link === "https://www.instagram.com/p/Da_MSaTjZqT/" && hand.reply === "تم الرد" && hand.gate === true,
   "automation made directly in Zernio is shown as a panel video (link, reply, follow check)");
 assert(d.stats["18098088275062213"].dmsSent === 3, "Zernio numbers come with the config");
+assert(!d.config.posts["18000000000000001"], "a disconnected account's automations don't come back into the panel");
 
 // --- media listed through Zernio
 const media = await (await admin.GET(req("/api/admin?action=media"))).json();
@@ -162,7 +166,7 @@ assert(!autoFor("900"), "removing a video deletes its automation");
 
 // --- global switch
 c.enabled = false; r = await save(c);
-assert([...Z.autos.values()].every((a) => a.isActive === false), "global switch off pauses everything");
+assert([...Z.autos.values()].filter((a) => !a.accountId).every((a) => a.isActive === false), "global switch off pauses everything (of the connected account)");
 c.enabled = true; r = await save(c);
 assert(autoFor("17978249321939264").isActive && autoFor("18098088275062213").isActive, "and back on");
 
